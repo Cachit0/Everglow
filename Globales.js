@@ -124,9 +124,14 @@ const MARGEN_SEGURO = 5;   // huyen hasta quedar a (distancia de peligro + 5) ce
 //   (hacer rebrotar una destruida o recargar una apagada) en vez de ir a comer.
 //   Alto = el bosque se recupera rápido, pero las hadas comen menos.
 const CUIDAR_MAX       = 0.9;   // con 10 puntos, el 90 % de las veces
+// Qué cuidan depende de los puntos:
+//   menos de CUIDAR_REPARA_DESDE -> RECARGAN flores apagadas cercanas (dan luz más rápido)
+//   CUIDAR_REPARA_DESDE o más    -> REVIVEN flores destruidas (si no hay ninguna, recargan)
+const CUIDAR_REPARA_DESDE = 5;   // la mitad del presupuesto
 const TIEMPO_REBROTE   = 8;     // segundos de cuidado para que una flor destruida vuelva a crecer
 const TIEMPO_CUIDAR_RECARGA = 12; // con un hada cuidándola, una flor apagada se llena en 12 s
-const RADIO_CUIDAR     = 30;    // busca flores para cuidar hasta esta distancia (celdas)
+const RADIO_CUIDAR     = 30;    // busca flores APAGADAS para recargar hasta esta distancia (celdas)
+const RADIO_CUIDAR_DESTRUIDAS = 80;   // las DESTRUIDAS van primero y las busca mucho más lejos (casi todo el bosque)
 const TIEMPO_MAX_CUIDANDO = 12; // después de esto vuelve a comer aunque no haya terminado
 // REPRODUCIRSE: parte de las hadas que lleva su sobrante al Capullo (hadas nuevas)
 //   en vez de al Árbol (luz para defensas). Con 10 puntos, todas van al Capullo.
@@ -200,6 +205,8 @@ const LUZ_FLOR_LUNA   = 80;   // el doble que una flor normal; no se recargan: s
 const COSTO_FAROL    = 30;   // luz del Árbol
 const DURACION_FAROL = 12;   // segundos que dura encendido
 const BRILLO_FAROL   = 150;  // un hada llena brilla 100: los cazadores prefieren el farol
+const ALCANCE_FAROL  = 25;   // en celdas: un cazador más lejos que esto no se distrae con el farol
+const MAX_POR_FAROL  = 3;    // cada farol distrae como máximo a 3 cazadores a la vez
 
 // ---------- Red: Firebase (multijugador) ----------
 // Pega aquí la URL de su Realtime Database, por ejemplo:

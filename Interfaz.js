@@ -1001,7 +1001,7 @@ function iniciarInterfaz() {
   plegableHerramientas = new Plegable(false, COLOR_ARBOL, true);   // se esconde hacia abajo
   prioridades = new PanelPrioridades([
     new Slider("Alimentarse",  "más reserva, más brillo", puntosAlimentarse, COLOR_FLOR),
-    new Slider("Cuidar",       "reviven y recargan flores", puntosCuidar, COLOR_ARBOL),
+    new Slider("Cuidar",       "bajo 5 recargan flores, desde 5 reviven las destruidas", puntosCuidar, COLOR_ARBOL),
     new Slider("Reproducirse", "más hadas, menos luz al Árbol", puntosReproducirse, COLOR_HADA),
     new Slider("Huir",         "huyen antes de los cazadores", puntosHuir, COLOR_LUZ)
   ]);

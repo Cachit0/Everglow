@@ -399,10 +399,10 @@ function dibujarCazadores() {
       textoPixel("?", cz.x, y - 10, 8, color(255, alfa), CENTER);
     } else if (cz.ladron) {
       // Va por la luz del Árbol: se marca en rojo para que el Guardián lo vea venir (también de noche)
-      textoPixel("LADRON", cz.x, y - 10, 8, color(COLOR_CAZADOR, alfa), CENTER);
+      textoPixel("LADRON", cz.x, y - 10, 8, conAlfa(COLOR_CAZADOR, alfa), CENTER);   // ADN: rojo con transparencia
     } else if (!cz.enviadoPor.equals("")) {
       // Lo mandó otro jugador: su nombre encima
-      textoPixel(cz.enviadoPor.toUpperCase(), cz.x, y - 10, 8, color(COLOR_CAZADOR, alfa), CENTER);
+      textoPixel(cz.enviadoPor.toUpperCase(), cz.x, y - 10, 8, conAlfa(COLOR_CAZADOR, alfa), CENTER);   // ADN: rojo con transparencia
     }
   }
 }
@@ -454,6 +454,12 @@ function dibujarCursor() {
   strokeWeight(2 / zoom);
   stroke(sePuede ? COLOR_INTERFAZ : COLOR_CAZADOR);
   rect(c * TAM_CELDA, f * TAM_CELDA, TAM_CELDA, TAM_CELDA);
+  // Con el farol elegido: un círculo suave muestra hasta dónde distraerá a los cazadores
+  if (herramienta == HERRAMIENTA_FAROL) {
+    stroke(COLOR_ARBOL, 90);
+    let r = ALCANCE_FAROL * TAM_CELDA;
+    ellipse(centroX(c), centroY(f), r * 2, r * 2);
+  }
   noStroke();
 }
 

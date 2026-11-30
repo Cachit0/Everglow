@@ -47,7 +47,12 @@ function iniciarSimulacion() {
 function reservaHada() {
   return map(puntosAlimentarse, 0, PRESUPUESTO_PRIORIDADES, RESERVA_MIN, RESERVA_MAX);
 }
-// Cuidar: probabilidad de ir a cuidar una flor después de entregar
+// Cuidar: ¿reparan flores destruidas (mitad o más) o recargan apagadas (menos de la mitad)?
+function cuidanReparando() {
+  return puntosCuidar >= CUIDAR_REPARA_DESDE;
+}
+
+// Cuidar: probabilidad de ir a cuidar una flor
 function probabilidadCuidar() {
   return map(puntosCuidar, 0, PRESUPUESTO_PRIORIDADES, 0, CUIDAR_MAX);
 }
@@ -299,12 +304,18 @@ class Hada {
     if (luzFlor[this.florC][this.florF] <= LUZ_MAX_FLOR * FLOR_APAGADA) apagarFlor(this.florC, this.florF);   // Modelo: se apagó
 
     if (this.luz >= this.adn.luzMax - 0.01) {
-      // Llena: decide a dónde lleva su sobrante
-      this.vaAlCapullo = random(1) < probabilidadCapullo();   // slider Reproducirse
-      this.capulloDestino = capulloMasCercano(this.x, this.y);           // Modelo: el nido más cerca
-      this.florC = -1;
-      this.estado = VOLVER;
-    } else if (!florConLuz(this.florC, this.florF)) {
+      // Llena: con Cuidar en la mitad o más, antes de volver puede ir a revivir una flor DESTRUIDA
+      // (va llena de luz, así le alcanza para llegar lejos)
+      if (cuidanReparando() && random(1) < probabilidadCuidar() && this.elegirFlorParaCuidar(true)) {
+        this.florC = -1;
+        this.estado = CUIDAR;
+        return;
+      }
+      // Decide a dónde lleva su sobrante
+      this.prepararVuelta();
+      return;
+    }
+    if (!florConLuz(this.florC, this.florF)) {
       this.soltarFlor();                       // la flor se apagó y todavía tiene hambre
     }
   }
@@ -333,8 +344,10 @@ class Hada {
     // Si no hay camino (la encerraron), irA lo vuelve a intentar cada segundo
     if (llego) {
       this.entregar();
-      // Slider Cuidar: a veces, en vez de ir a comer, va a cuidar una flor
-      if (random(1) < probabilidadCuidar() && this.elegirFlorParaCuidar()) this.estado = CUIDAR;
+      // Con Cuidar bajo la mitad (o si no hay flores destruidas): a veces, en vez de ir a comer,
+      // va a recargar una flor APAGADA cercana para que dé luz antes
+      let recarga = !cuidanReparando() || florMasCercana(this.x, this.y, RADIO_CUIDAR_DESTRUIDAS, true) == null;
+      if (recarga && random(1) < probabilidadCuidar() && this.elegirFlorParaCuidar(false)) this.estado = CUIDAR;
       else this.estado = IR_A_FLOR;
     }
   }
@@ -343,8 +356,10 @@ class Hada {
   cuidarC = -1;cuidarF = -1;
   tiempoCuidando = 0;
 
-  elegirFlorParaCuidar() {
-    let flor = florParaCuidar(this.x, this.y);   // Herramientas
+  // destruidas = true: busca una flor destruida (lejos); false: una apagada (cerca)
+  elegirFlorParaCuidar(destruidas) {
+    let flor = destruidas ? florMasCercana(this.x, this.y, RADIO_CUIDAR_DESTRUIDAS, true)    // Herramientas
+                          : florMasCercana(this.x, this.y, RADIO_CUIDAR, false);
     if (flor == null) return false;
     this.cuidarC = flor[0];
     this.cuidarF = flor[1];
@@ -389,7 +404,18 @@ class Hada {
     this.cuidarC = -1;
     this.cuidarF = -1;
     this.ruta = null;
-    this.estado = IR_A_FLOR;
+    // Si todavía lleva mucha luz (fue a cuidar recién comida), la va a entregar; si no, a comer
+    if (this.luz > this.adn.luzMax * 0.8) this.prepararVuelta();
+    else this.estado = IR_A_FLOR;
+  }
+
+  // Decide a dónde lleva su sobrante (Árbol o Capullo) y emprende la vuelta
+  prepararVuelta() {
+    this.vaAlCapullo = random(1) < probabilidadCapullo();   // slider Reproducirse
+    this.capulloDestino = capulloMasCercano(this.x, this.y);           // Modelo: el nido más cerca
+    this.florC = -1;
+    this.ruta = null;
+    this.estado = VOLVER;
   }
 
   // Se queda con su reserva y entrega el resto
@@ -549,6 +575,13 @@ function actualizarFaroles() {
 function ladronesActivos() {
   let n = 0;
   for (const cz of cazadores) if (cz.ladron && !cz.retirandose) n++;
+  return n;
+}
+
+// Cuántos cazadores están yendo ahora a un farol (para el tope MAX_POR_FAROL)
+function cazadoresEnFarol(fa) {
+  let n = 0;
+  for (const cz of cazadores) if (cz.objetivoFarol == fa && cz.activo()) n++;
   return n;
 }
 
@@ -782,10 +815,10 @@ class Cazador {
     let dFarol = Number.MAX_VALUE;
     for (const fa of faroles) {
       let d = dist(this.x, this.y, centroX(fa.c), centroY(fa.f));
-      if (d < this.radioVision(BRILLO_FAROL) && d < dFarol) {
-        dFarol = d;
-        farolCerca = fa;
-      }
+      if (d >= ALCANCE_FAROL * TAM_CELDA || d >= dFarol) continue;   // solo los faroles cercanos lo distraen
+      if (fa != this.objetivoFarol && cazadoresEnFarol(fa) >= MAX_POR_FAROL) continue;   // ese farol ya tiene 3
+      dFarol = d;
+      farolCerca = fa;
     }
     if (farolCerca != null) {
       this.objetivoFarol = farolCerca;

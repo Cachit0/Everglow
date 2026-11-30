@@ -47,21 +47,22 @@ function florCercana(x, y) {
   return mejores[int(random(encontradas))];
 }
 
-// Flor para CUIDAR más cercana: prefiere las destruidas (cuentan como más cerca).
-// Devuelve null si no hay ninguna a menos de RADIO_CUIDAR celdas.
-function florParaCuidar(x, y) {
+// Flores para CUIDAR (las usa el slider Cuidar, en Simulacion):
+//   - DESTRUIDAS: las busca lejos (RADIO_CUIDAR_DESTRUIDAS), y van primero.
+//   - APAGADAS: solo cerca (RADIO_CUIDAR), para recargarlas.
+// La flor más cercana a (x, y), hasta "radio" celdas: destruida (destruidas = true) o apagada (false)
+function florMasCercana(x, y, radio, destruidas) {
   let mejor = null;
-  let mejorPuntaje = Number.MAX_VALUE;
+  let mejorD = Number.MAX_VALUE;
   let c0 = celdaX(x), f0 = celdaY(y);
-  let r = int(RADIO_CUIDAR);
+  let r = int(radio);
   for (let c = max(0, c0 - r); c <= min(COLUMNAS - 1, c0 + r); c++) {
     for (let f = max(0, f0 - r); f <= min(FILAS - 1, f0 + r); f++) {
-      if (!necesitaCuidado(c, f)) continue;
+      let sirve = destruidas ? mundo[c][f] == FLOR_DESTRUIDA : (mundo[c][f] == FLOR && florApagada[c][f]);
+      if (!sirve) continue;
       let d = dist(c0, f0, c, f);
-      if (d > RADIO_CUIDAR) continue;
-      let puntaje = (mundo[c][f] == FLOR_DESTRUIDA) ? d * 0.35 : d;   // las destruidas primero
-      if (puntaje < mejorPuntaje) {
-        mejorPuntaje = puntaje;
+      if (d <= radio && d < mejorD) {
+        mejorD = d;
         mejor = [ c, f ];
       }
     }

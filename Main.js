@@ -82,6 +82,7 @@ function keyPressed() {
     teclaEnMenu();       // Interfaz
     return false;        // false = el navegador no hace nada más (por ejemplo, no baja la página)
   }
+  if (key == ESC && tutorialEnUltimoPaso()) return false;   // Tutorial: al final solo se puede crear las hadas
   if (key == ESC) {      // Esc: volver al inicio (la partida queda guardada)
     mostrarAyuda = false;
     irAlInicio();        // Interfaz

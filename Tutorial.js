@@ -165,7 +165,7 @@ function crearPasosTutorial() {
     },
     {
       titulo: "¡LISTO, GUARDIÁN!",
-      texto: "Ya sabes lo necesario. En el juego de verdad, si se apaga la última hada, el bosque se apaga. [H] muestra todos los controles cuando quieras. ¿Juegas el bosque del día?",
+      texto: "Ya sabes lo necesario. En el juego de verdad, si se apaga la última hada, el bosque se apaga. [H] muestra todos los controles cuando quieras. Antes de jugar, crea tus hadas.",
       resaltar: null,
       listo: null
     }
@@ -205,6 +205,11 @@ function cazadorEstaEncerrado() {
   return false;
 }
 
+// ¿Estamos en el último paso? (ahí Esc no saca del tutorial: solo se puede ir a crear las hadas)
+function tutorialEnUltimoPaso() {
+  return modoTutorial && pasoTutorial == pasosTutorial.length - 1;
+}
+
 // ¿Estamos en el paso que muestra el panel de rivales?
 function tutorialMuestraRivales() {
   return modoTutorial && pasosTutorial[pasoTutorial].id == "rivales";
@@ -235,7 +240,7 @@ function actualizarTutorial() {
 function teclaEnTutorial() {
   let paso = pasosTutorial[pasoTutorial];
   if (key == ENTER) {
-    if (pasoTutorial == pasosTutorial.length - 1) empezarJuego();   // Interfaz: el bosque del día
+    if (pasoTutorial == pasosTutorial.length - 1) irAlDisenoDesdeTutorial();   // DisenoHada: crear las hadas y después jugar
     else if (paso.listo == null) siguientePaso();
     return true;
   }
@@ -248,7 +253,7 @@ function clicEnTutorial() {
   ubicarCajaTutorial();
   let ultimo = (pasoTutorial == pasosTutorial.length - 1);
   if (botonTutorialPrincipal != null && botonTutorialPrincipal.contiene(mouseX, mouseY)) {
-    if (ultimo) empezarJuego();   // Interfaz
+    if (ultimo) irAlDisenoDesdeTutorial();   // DisenoHada: crear las hadas y después jugar
     else siguientePaso();         // SIGUIENTE o SALTAR PASO
   } else if (botonTutorialSecundario != null && botonTutorialSecundario.contiene(mouseX, mouseY)) {
     irAlInicio();                 // Interfaz: también sale del tutorial
@@ -283,8 +288,9 @@ function ubicarCajaTutorial() {
   let yBoton = cajaY + cajaAlto - 44;
   let ultimo = (pasoTutorial == pasosTutorial.length - 1);
   if (ultimo) {
-    botonTutorialPrincipal  = new Boton("¡A jugar!", cajaX + 16, yBoton, 180, 30, COLOR_HADA);
-    botonTutorialSecundario = new Boton("Menú", cajaX + CAJA_TUTORIAL_ANCHO - 16 - 120, yBoton, 120, 30, COLOR_LUZ);
+    // Último paso: la única salida es crear las hadas (no hay botón para volver al menú)
+    botonTutorialPrincipal  = new Boton("Crear mis hadas", cajaX + CAJA_TUTORIAL_ANCHO / 2 - 110, yBoton, 220, 30, COLOR_HADA);
+    botonTutorialSecundario = null;
   } else if (paso.listo == null) {
     botonTutorialPrincipal  = new Boton("Siguiente", cajaX + CAJA_TUTORIAL_ANCHO - 16 - 170, yBoton, 170, 30, COLOR_ARBOL);
     botonTutorialSecundario = null;
@@ -309,7 +315,7 @@ function dibujarTutorial() {
   let tono = hecho ? COLOR_FLOR : COLOR_ARBOL;
   marcoArcade(cajaX, cajaY, CAJA_TUTORIAL_ANCHO, cajaAlto, tono);
   textoPixel("PASO " + (pasoTutorial + 1) + "/" + pasosTutorial.length, cajaX + 16, cajaY + 14, 8, COLOR_GRIS);
-  textoPixel("[ESC] SALIR", cajaX + CAJA_TUTORIAL_ANCHO - 16, cajaY + 14, 8, COLOR_GRIS, RIGHT);
+  if (!tutorialEnUltimoPaso()) textoPixel("[ESC] SALIR", cajaX + CAJA_TUTORIAL_ANCHO - 16, cajaY + 14, 8, COLOR_GRIS, RIGHT);
   textoPixel(paso.titulo, cajaX + 16, cajaY + 30, 8, tono);
 
   textFont(fuenteTexto);

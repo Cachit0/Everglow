@@ -26,6 +26,11 @@ let avisoSinPuntosHasta = 0;                    // millis() hasta el que se mues
 let hadaCreada = false;                         // ¿el jugador ya creó su hada alguna vez? (se guarda en Red)
 
 
+// Si se llega desde el tutorial: primero una explicación de los puntos, y "Listo" pasa a jugar
+let disenoDesdeTutorial = false;
+let guiaHadaVisible = false;
+let botonGuiaHada;
+
 // ---------- Entrar y salir ----------
 
 function irAlDisenoHada() {
@@ -49,7 +54,20 @@ function irAlDisenoHada() {
 function terminarDisenoHada() {
   hadaCreada = true;  // desde ahora se respeta lo que eligió
   guardarUsuario();   // Red: guarda el nombre y el estilo de la familia en usuario.json
-  irAlInicio();
+  if (disenoDesdeTutorial) {
+    disenoDesdeTutorial = false;
+    empezarJuego();   // Interfaz: viene del tutorial, así que pasa directo a jugar
+  } else {
+    irAlInicio();
+  }
+}
+
+// Al terminar el tutorial: crear las hadas (con una explicación de los puntos) y después jugar
+function irAlDisenoDesdeTutorial() {
+  if (modoTutorial) salirDelTutorial();   // Tutorial
+  disenoDesdeTutorial = true;
+  guiaHadaVisible = true;
+  irAlDisenoHada();
 }
 
 // ---------- Sliders ----------
@@ -150,11 +168,15 @@ function crearBotonesHada() {
   let y = 606;
   botonHadaAzar      = new Boton("Al azar",   130, y, 240, 44, COLOR_ARBOL);
   botonHadaRemezclar = new Boton("Remezclar", 480, y, 240, 44, COLOR_LUZ);
-  botonHadaListo     = new Boton("Listo",     830, y, 240, 44, COLOR_HADA);
+  botonHadaListo     = new Boton(disenoDesdeTutorial ? "¡A jugar!" : "Listo", 830, y, 240, 44, COLOR_HADA);
 }
 
 function clicEnHada() {
   crearBotonesHada();
+  if (guiaHadaVisible) {   // con la explicación abierta, solo sirve su botón
+    if (botonGuiaHada != null && botonGuiaHada.contiene(mouseX, mouseY)) guiaHadaVisible = false;
+    return;
+  }
   for (let i = 0; i < slidersHada.length; i++) {
     if (slidersHada[i].contiene(mouseX, mouseY)) {
       arrastrandoHada = i;
@@ -177,7 +199,15 @@ function soltarEnHada() {
 }
 
 function teclaEnHada() {
-  if (key == ESC || key == ENTER || key == RETURN) terminarDisenoHada();
+  if (guiaHadaVisible) {   // la explicación se cierra con Enter, Espacio o Esc
+    if (key == ENTER || key == RETURN || key == ' ' || key == ESC) guiaHadaVisible = false;
+    return;
+  }
+  if (key == ESC && disenoDesdeTutorial) return;   // viene del tutorial: solo se sale con ¡A jugar!
+  if (key == ESC || key == ENTER || key == RETURN) {
+    terminarDisenoHada();
+    return;
+  }
   if (key == ' ') remezclarMuestra();
   if (key == 'a' || key == 'A') hadaAlAzar();
 }
@@ -189,7 +219,8 @@ function dibujarDisenoHada() {
   crearBotonesHada();
 
   tituloArcade("CREA TU HADA", width / 2, 24, 32, COLOR_HADA);
-  textoPixel("TU ESTILO DEFINE A LA FAMILIA · CADA HADA SALE UN POCO DISTINTA", width / 2, 72, 8, COLOR_GRIS, CENTER);
+  if (disenoDesdeTutorial) textoPixel("REPARTE TUS " + PUNTOS_CREACION + " PUNTOS Y PULSA ¡A JUGAR!", width / 2, 72, 8, COLOR_ARBOL, CENTER);
+  else textoPixel("TU ESTILO DEFINE A LA FAMILIA · CADA HADA SALE UN POCO DISTINTA", width / 2, 72, 8, COLOR_GRIS, CENTER);
 
   // ----- Panel izquierdo: estilo y stats -----
   marcoArcade(HADA_PANEL_X, HADA_PANEL_Y, HADA_PANEL_ANCHO, HADA_PANEL_ALTO, COLOR_LUZ);
@@ -236,7 +267,8 @@ function dibujarDisenoHada() {
   botonHadaAzar.dibujar();
   botonHadaRemezclar.dibujar();
   botonHadaListo.dibujar();
-  textoPixel("[A] AL AZAR  [ESPACIO] REMEZCLAR  [ENTER] LISTO", width / 2, height - 24, 8, COLOR_GRIS, CENTER);
+  textoPixel("[A] AL AZAR  [ESPACIO] REMEZCLAR  [ENTER] " + (disenoDesdeTutorial ? "A JUGAR" : "LISTO"), width / 2, height - 24, 8, COLOR_GRIS, CENTER);
+  if (guiaHadaVisible) dibujarGuiaHada();
   lineasCRT();
 }
 
@@ -246,4 +278,49 @@ function estadisticaHada(nombre, valor, progreso, x, y, c) {
   textoPixel(nombre.toUpperCase(), x, y + 1, 8, c);
   barraSegmentada(x + ANCHO_ETIQUETA_SLIDER, y, anchoBarra, 10, progreso, 10, c);
   textoPixel(valor, x + HADA_PANEL_ANCHO - 32, y + 1, 8, COLOR_INTERFAZ, RIGHT);
+}
+
+// ---------- La explicación de los puntos (al venir del tutorial) ----------
+const RASGOS_GUIA = [
+  [ "CUERPO",   "Más luz y aguanta más sin comer, pero es más lenta." ],
+  [ "ALAS",     "Más rápida, pero gasta más luz." ],
+  [ "BRILLO",   "Entrega más luz al Árbol, pero los cazadores la ven de más lejos." ],
+  [ "VARIEDAD", "Nacer cuesta menos, pero las hadas salen más distintas." ]
+];
+
+function dibujarGuiaHada() {
+  noStroke();
+  fill(0, 170);
+  rect(0, 0, width, height);   // oscurece lo de atrás
+
+  let ancho = 680, x = width / 2 - ancho / 2, y = 120;
+  textFont(fuenteTexto);
+  textSize(14);
+  let intro = partirEnLineas("Tienes " + PUNTOS_CREACION + " PUNTOS para repartir entre 4 rasgos (de 0 a " + MAX_PUNTOS_RASGO + " cada uno). No alcanzan para subir todo: elige qué le conviene más a tu familia de hadas.", ancho - 48);   // Tutorial
+  let cierre = partirEnLineas("A la derecha ves cómo se verán tus hadas y abajo a la izquierda sus estadísticas. Cuando termines, pulsa ¡A JUGAR!", ancho - 48);
+  let alto = 70 + intro.length * 18 + 16 + RASGOS_GUIA.length * 26 + 12 + cierre.length * 18 + 70;
+  marcoArcade(x, y, ancho, alto, COLOR_HADA);
+  tituloArcade("TUS PUNTOS DE HADA", width / 2, y + 22, 16, COLOR_HADA);
+
+  let ty = y + 62;
+  textFont(fuenteTexto);
+  textSize(14);
+  fill(COLOR_INTERFAZ);
+  for (const l of intro) { text(l, x + 24, ty); ty += 18; }
+  ty += 16;
+  let tonos = [ COLOR_HADA, COLOR_LUZ, COLOR_ARBOL, COLOR_FLOR ];   // los mismos de los sliders
+  for (let i = 0; i < RASGOS_GUIA.length; i++) {
+    textoPixel(RASGOS_GUIA[i][0], x + 24, ty + 3, 8, tonos[i]);
+    textFont(fuenteTexto);
+    textSize(14);
+    fill(COLOR_INTERFAZ);
+    text(RASGOS_GUIA[i][1], x + 140, ty);
+    ty += 26;
+  }
+  ty += 12;
+  fill(color(255, 200));
+  for (const l of cierre) { text(l, x + 24, ty); ty += 18; }
+
+  botonGuiaHada = new Boton("Entendido", width / 2 - 110, y + alto - 58, 220, 36, COLOR_ARBOL);
+  botonGuiaHada.dibujar();
 }

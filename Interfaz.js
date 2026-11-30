@@ -223,9 +223,7 @@ function mostrarAviso(texto, milisegundos) {
 function sobreInterfaz() {
   if (mostrarAyuda) return true;
   let sobreFase = mouseX >= width - ANCHO_PANEL_FASE - 10 && mouseX <= width - 10 && mouseY >= 10 && mouseY <= 10 + ALTO_PANEL_FASE;
-  let sobreAlgoritmos = mostrarRutas && mouseX >= PANEL_X && mouseX <= PANEL_X + PANEL_ANCHO
-                            && mouseY >= PANEL_Y + PANEL_ALTO + 10 && mouseY <= PANEL_Y + PANEL_ALTO + 10 + ALTO_PANEL_ALGORITMOS;
-  return sobrePanel() || sobreFase || sobreAlgoritmos || sobreBarraHerramientas() || sobrePanelRivales() || prioridades.contiene(mouseX, mouseY)
+  return sobrePanel() || sobreFase || sobreBarraHerramientas() || sobrePanelRivales() || prioridades.contiene(mouseX, mouseY)
          || sobreCajaTutorial();   // Tutorial
 }
 

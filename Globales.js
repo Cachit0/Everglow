@@ -247,7 +247,6 @@ let fuente;
 
 // Panel de estado (arriba a la izquierda). Los clics sobre él no ponen hongos.
 const PANEL_X = 10, PANEL_Y = 10, PANEL_ANCHO = 440, PANEL_ALTO = 112;
-const ALTO_PANEL_ALGORITMOS = 92;                 // panel extra que aparece con [V]
 const ANCHO_PANEL_FASE = 310, ALTO_PANEL_FASE = 96; // recuadro de la fase (arriba a la derecha)
 
 // ---------- Obstáculos (paso 4) ----------

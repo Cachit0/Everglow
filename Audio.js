@@ -155,7 +155,7 @@ class ObservadorAudio {
   // Lo que había en el frame anterior
   pantallaAnt = 0;herramientaAnt = 0;paginaAnt = 0;faseAnt = 0;rondaAnt = 0;semillaAnt = 0;
   puntosAnt = 0;largoLoginAnt = 0;mensajeHastaAnt = 0;
-  hongosAnt = 0;floresAnt = 0;farolesAnt = 0;capullosAnt = 0;
+  hongosAnt = 0;floresAnt = 0;farolesAnt = 0;capullosAnt = 0;vivasAnt = 0;
   pausaAnt = false;rutasAnt = false;reticulaAnt = false;ayudaAnt = false;nocheAnt = false;terminadaAnt = false;
   tiempoAnt = 0;luzArbolAnt = 0;luzCapulloAnt = 0;familiaAnt = 0;
   hadasVistas = new Set();
@@ -281,6 +281,9 @@ class ObservadorAudio {
       else sonar("calma");                    // amanece
     }
 
+    // Queda una sola hada: alarma (una vez, cuando baja a 1)
+    if (hadasVivas() == 1 && this.vivasAnt > 1) sonar("alerta", 1, 0);
+
     // Fin de la partida
     if (partidaTerminada && !this.terminadaAnt) sonar("fin");
   }
@@ -310,6 +313,7 @@ class ObservadorAudio {
     this.floresAnt = this.contarCeldas(FLOR);
     this.farolesAnt = faroles.size();
     this.capullosAnt = capullos.size();
+    this.vivasAnt = hadasVivas();
   }
 
   // Partida nueva: se anotan las hadas y cazadores que ya están, sin sonar

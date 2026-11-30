@@ -96,29 +96,16 @@ function keyPressed() {
     return false;
   }
 
-  if ((key == 'r' || key == 'R') && !modoTutorial) {
-    // Bosque al azar = partida de práctica (no entra al ranking del bosque del día)
-    nuevaPartida(int(millis()) % 100000 + 1);
-    mostrarAviso("Bosque al azar: partida de práctica, no entra al ranking", 3500);
-  }
   if (key == 'g' || key == 'G') mostrarReticula = !mostrarReticula;
   if (key == 'p' || key == 'P') pausa = !pausa;
   if (key == 'v' || key == 'V') mostrarRutas = !mostrarRutas;
   if (key == 'c' || key == 'C') centrarEn(centroX(arbolCol), centroY(arbolFila));
-  if (key == '0') vistaInicial();
+  if (key == 'o' || key == 'O' || key == '0') vistaInicial();   // Interfaz: ver todo el bosque (letra O o cero)
   if (key == '1') herramienta = HERRAMIENTA_HONGO;   // Interfaz
   if (key == '2') herramienta = HERRAMIENTA_FAROL;   // Interfaz
   if (key == '3') herramienta = HERRAMIENTA_CAPULLO; // Interfaz
   if (key == '4') herramienta = HERRAMIENTA_FLOR;  // Interfaz
-  // Hacer aparecer cazadores a mano (para probar o mostrar en la exposición)
-  if (key == 'e' || key == 'E') pedirCazador(VELOZ);
-  if (key == 't' || key == 'T') pedirCazador(TRAMPERO);
-  if (key == 'b' || key == 'B') pedirCazador(RASTREADOR);
   return false;
-}
-
-function pedirCazador(tipo) {
-  if (aparecerCazador(tipo) == null) mostrarMensaje("Ya hay " + MAX_CAZADORES + " cazadores en el bosque");   // Simulacion / Interfaz
 }
 
 // ---------- Mouse ----------

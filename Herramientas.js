@@ -88,7 +88,7 @@ let vieneDe  = arreglo(COLUMNAS * FILAS, 0);
 let marcaVisto   = arreglo(COLUMNAS * FILAS, 0);   // en qué búsqueda se vio cada celda
 let marcaCerrado = arreglo(COLUMNAS * FILAS, 0);   // en qué búsqueda se terminó cada celda
 let numeroBusqueda = 0;
-let exploradasAEstrella = 0;   // se muestran en el panel: cuántas celdas revisó
+let exploradasAEstrella = 0;   // cuántas celdas revisó cada algoritmo (sirve para compararlos)
 let exploradasDijkstra  = 0;   // cada algoritmo en su última búsqueda
 let exploradasBFS       = 0;
 

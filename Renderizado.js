@@ -480,13 +480,15 @@ function dibujarReticula() {
 // ==================================================
 // Se dibuja en coordenadas de PANTALLA (fuera de la cámara), así no se mueve ni se agranda.
 function dibujarEstado() {
+  // Si queda una sola hada, los bordes de la pantalla laten en rojo (debajo de los paneles)
+  if (hadasVivas() == 1) dibujarPeligroUltimaHada();
+
   // ---------- Marcador (arriba a la izquierda) ----------
   plegableMarcador.animar();          // Interfaz: se esconde con su botón de flecha
   let x = xMarcador(), y = PANEL_Y;
   plegableMarcador.dibujarBoton();
   if (!plegableMarcador.escondido()) dibujarMarcador(x, y);
 
-  if (mostrarRutas) dibujarPanelAlgoritmos();
   dibujarFase();
   if (hayFirebase() && (!modoTutorial || tutorialMuestraRivales())) dibujarRivales();   // Tutorial
   prioridades.dibujar();          // Interfaz: sliders
@@ -517,26 +519,6 @@ function dibujarMarcador(x, y) {
   if (!partidaClasificatoria) pie += "   PRÁCTICA";
   textoPixel(pie, c1, y + PANEL_ALTO - 20, 8, COLOR_GRIS);
   if (pausa && parpadeo(20)) textoPixel("PAUSA", x + PANEL_ANCHO - 16, y + PANEL_ALTO - 20, 8, COLOR_ARBOL, RIGHT);
-}
-
-// Con [V]: cuántas celdas revisó cada algoritmo y qué hay bajo el mouse
-function dibujarPanelAlgoritmos() {
-  let x = PANEL_X, y = PANEL_Y + PANEL_ALTO + 10;
-  marcoArcade(x, y, PANEL_ANCHO, ALTO_PANEL_ALGORITMOS, COLOR_LUZ);
-  textoPixel("CELDAS REVISADAS EN LA ÚLTIMA BÚSQUEDA", x + 16, y + 14, 8, COLOR_GRIS);
-  etiquetaValor(null, "A*", str(exploradasAEstrella), x + 16, y + 30, COLOR_LUZ);
-  etiquetaValor(null, "DIJKSTRA", str(exploradasDijkstra), x + 156, y + 30, COLOR_FLOR);
-  etiquetaValor(null, "BFS", str(exploradasBFS), x + 296, y + 30, COLOR_ARBOL);
-
-  let c = columnaBajoMouse();
-  let f = filaBajoMouse();
-  let bajoMouse = dentroDelMundo(c, f) ? "Celda (" + c + ", " + f + "): " + nombreTipo(mundo[c][f]) : "Fuera del mapa";
-  if (esFlor(c, f)) bajoMouse += "  ·  luz " + int(luzFlor[c][f]) + "/" + int(luzMaximaFlor(c, f)) + (florApagada[c][f] ? " (recargando)" : "");
-  bajoMouse += "   ·   zoom x" + nf(zoom, 1, 2);
-  textFont(fuenteTexto);
-  textSize(12);
-  fill(COLOR_INTERFAZ, 170);
-  text(bajoMouse, x + 16, y + 72);
 }
 
 // Barra de herramientas abajo al centro: [1] hongo, [2] farol
@@ -574,7 +556,7 @@ function dibujarMensaje() {
 
 // Tecla H: todos los controles
 function dibujarAyuda() {
-  let ancho = 640, alto = 456;
+  let ancho = 640, alto = 404;
   let x = width / 2 - ancho / 2, y = height / 2 - alto / 2 - 20;
   marcoArcade(x, y, ancho, alto, COLOR_LUZ);
   tituloArcade("CONTROLES", width / 2, y + 22, 16, COLOR_INTERFAZ);
@@ -583,13 +565,11 @@ function dibujarAyuda() {
     [ "1 a 4",         "Hongo, farol, capullo o flor" ],
     [ "CLIC DER.",     "Arrastrar para mover la vista" ],
     [ "RUEDA",         "Acercar y alejar" ],
-    [ "C / 0",         "Centrar en el árbol / ver todo el bosque" ],
-    [ "V",             "Ver las rutas de los algoritmos y cuántas celdas revisan" ],
+    [ "C / O",         "Centrar en el árbol / ver todo el bosque" ],
+    [ "V",             "Ver los caminos que siguen las hadas y los cazadores" ],
     [ "G",             "Mostrar u ocultar la retícula" ],
     [ "P",             "Pausa" ],
     [ "X",             "Sonido: encender o apagar los efectos" ],
-    [ "R",             "Bosque al azar (práctica: no entra al ranking)" ],
-    [ "E / T / B",     "Hacer aparecer un Veloz / Trampero / Rastreador" ],
     [ "RIVALES",       "Clic en un cazador junto a un rival: se lo envías (de día)" ],
     [ "ESC",           "Volver al menú (la partida queda guardada)" ]
   ];
@@ -646,6 +626,13 @@ function dibujarIconoNoche(t, xDer, y) {
 function dibujarAvisosColonia() {
   let textos = [];
   let tonos = [];
+
+  // Lo más urgente primero: si se apaga esta, se pierde
+  let unaSola = (hadasVivas() == 1);
+  if (unaSola) {
+    textos.add("¡SOLO QUEDA 1 HADA!");
+    tonos.add(COLOR_CAZADOR);
+  }
 
   if (luzArbol < ARBOL_BAJO) {
     textos.add("ÁRBOL BAJO: " + int(luzArbol) + " DE LUZ");
@@ -709,7 +696,7 @@ function dibujarAvisosColonia() {
     rect(x, y, ancho, 18);
     fill(tono);
     rect(x, y, 3, 18);                       // franja de color a la izquierda
-    let urgente = (tono == COLOR_CAZADOR && i == 0 && luzArbol < ARBOL_BAJO);
+    let urgente = (tono == COLOR_CAZADOR && i == 0 && (unaSola || luzArbol < ARBOL_BAJO));
     if (!urgente || parpadeo(15)) textoPixel(t, x + 11, y + 5, 8, tono);
   }
 }
@@ -765,7 +752,6 @@ function dibujarFinDePartida() {
 
   botonOtraVez.dibujar();
   botonMenu.dibujar();
-  textoPixel("[R] BOSQUE AL AZAR (PRÁCTICA)", cx, y + alto - 26, 8, COLOR_GRIS, CENTER);
 
   // ---------- Ranking (derecha) ----------
   if (partidaClasificatoria) dibujarRanking(width - 480, 70, 400, 10, "HOY");
@@ -991,4 +977,24 @@ function dibujarRivales() {
   else if (rondaUltimoEnvio == ronda)        pie = "YA ENVIASTE EN ESTA RONDA";
   else if (luzArbol - COSTO_ENVIO_CAZADOR < LUZ_MINIMA_ARBOL) pie = "FALTA LUZ (CUESTA " + int(COSTO_ENVIO_CAZADOR) + ")";
   textoPixel(pie, x + 14, y + alto - 18, 8, sePuede ? COLOR_ARBOL : COLOR_GRIS);
+}
+
+// ==================================================
+// Peligro: queda una sola hada
+// ==================================================
+// Un marco rojo que se desvanece hacia el centro y late como un corazón.
+// Son muchos rectángulos sin relleno, cada uno más adentro y más transparente.
+const GROSOR_PELIGRO = 80;   // píxeles que ocupa el rojo desde cada borde
+
+function dibujarPeligroUltimaHada() {
+  let latido = 0.55 + 0.45 * sin(frameCount * 0.12);
+  noFill();
+  strokeWeight(2);
+  for (let i = 0; i < GROSOR_PELIGRO; i += 2) {
+    let t = 1 - i / GROSOR_PELIGRO;          // 1 en el borde, 0 hacia adentro
+    stroke(COLOR_CAZADOR, 170 * t * t * latido);
+    rect(i, i, width - i * 2, height - i * 2);
+  }
+  noStroke();
+  strokeWeight(1);
 }

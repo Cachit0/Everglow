@@ -41,6 +41,8 @@ function empezarTutorial() {
   herramienta = HERRAMIENTA_HONGO;
   plegableMarcador.oculto = false;
   plegablePrioridades.oculto = false;
+  plegableFase.oculto = false;
+  plegableHerramientas.oculto = false;
   // Prioridades de siempre (4/1/1/4)
   let iniciales = [ 4, 1, 1, 4 ];
   for (let i = 0; i < 4; i++) prioridades.sliders[i].valor = iniciales[i];
@@ -83,58 +85,58 @@ function crearPasosTutorial() {
   pasosTutorial = [
     {
       titulo: "BIENVENIDO, GUARDIÁN",
-      texto: "Este es un bosque de práctica: aquí no pierdes nada. Las hadas recogen luz de las flores verdes y la llevan al Árbol Madre. Tu objetivo: que nunca se apague la última hada.",
+      texto: "Bosque de práctica: aquí no pierdes nada. Las hadas llevan luz de las flores al Árbol Madre. Que nunca se apague la última.",
       resaltar: () => rectArbol(),
       listo: null
     },
     {
       titulo: "MUEVE LA VISTA",
-      texto: "Mantén apretado el CLIC DERECHO y arrastra el mouse para recorrer el bosque.",
+      texto: "CLIC DERECHO + arrastrar para mover la vista.",
       resaltar: null,
       listo: () => referenciaPaso.movido > 120
     },
     {
       titulo: "ACERCA Y ALEJA",
-      texto: "Gira la RUEDA del mouse para acercar o alejar la vista. Con [C] vuelves al Árbol.",
+      texto: "RUEDA del mouse para acercar o alejar. [C] vuelve al Árbol.",
       resaltar: null,
       listo: () => abs(zoomObjetivo - referenciaPaso.zoom) > 0.05
     },
     {
       titulo: "TU MARCADOR",
-      texto: "Aquí ves cuántas hadas tienes, la LUZ DEL ÁRBOL y el tiempo. La luz del Árbol es tu dinero: con ella compras herramientas.",
+      texto: "Tus hadas, la LUZ DEL ÁRBOL y el tiempo. La luz es tu dinero para comprar herramientas.",
       resaltar: () => [ xMarcador(), PANEL_Y, PANEL_ANCHO, PANEL_ALTO ],
       listo: null
     },
     {
       titulo: "PRIORIDADES",
-      texto: "Tú no mueves a las hadas: decides qué les importa más. Sube HUIR (haz clic en su barra) para que escapen antes de los cazadores.",
+      texto: "Las hadas deciden solas; tú eliges qué les importa. Sube HUIR con un clic en su barra.",
       resaltar: () => { prioridades.ubicar(); return [ prioridades.x, prioridades.y, prioridades.ancho, prioridades.alto ]; },
       listo: () => puntosHuir > referenciaPaso.huir
     },
     {
       titulo: "PON UN HONGO",
-      texto: "Elige el HONGO (tecla 1) y haz clic en el bosque. Es un muro que dura 10 segundos y cuesta 10 de luz.",
+      texto: "HONGO (tecla 1) + clic en el bosque: un muro por 10 s. Cuesta 10 de luz.",
       resaltar: () => rectRanura(0),
       empezar: () => { herramienta = HERRAMIENTA_HONGO; },
       listo: () => hongosColocados.size() > referenciaPaso.hongos
     },
     {
       titulo: "¡UN CAZADOR!",
-      texto: "Los cazadores persiguen a las hadas que más brillan. Elige el FAROL (tecla 2) y ponlo cerca de él: brilla más que las hadas y lo distrae.",
+      texto: "Persigue a las hadas que más brillan. Pon un FAROL (tecla 2) cerca de él: lo distrae.",
       resaltar: () => rectRanura(1),
       empezar: () => { traerCazadorDePractica(); luzArbol = max(luzArbol, 200); },
       listo: () => faroles.size() > referenciaPaso.faroles
     },
     {
       titulo: "ENCIÉRRALO",
-      texto: "Mientras mira el farol, rodéalo con HONGOS (tecla 1; mantén el clic y arrastra para poner varios). Encerrado no puede moverse.",
+      texto: "Rodéalo con HONGOS (mantén el clic y arrastra). Encerrado no puede moverse.",
       resaltar: () => rectCazador(),
       empezar: () => { luzArbol = max(luzArbol, 200); },
       listo: () => cazadorEstaEncerrado()
     },
     {
       titulo: "MÁS HADAS Y MÁS FLORES",
-      texto: "Con la luz del Árbol también compras CAPULLOS (tecla 3: nacen más hadas) y FLORES (tecla 4: más comida). Planta una flor o un capullo en un lugar vacío.",
+      texto: "CAPULLO (tecla 3): más hadas. FLOR (tecla 4): más comida. Planta uno de los dos.",
       resaltar: () => { let a = rectRanura(2), b = rectRanura(3); return [ a[0], a[1], b[0] + b[2] - a[0], a[3] ]; },
       empezar: () => {
         if (cazadorTutorial != null) cazadorTutorial.retirarse();   // el cazador de práctica se va
@@ -145,27 +147,27 @@ function crearPasosTutorial() {
     },
     {
       titulo: "DÍA Y NOCHE",
-      texto: "Aquí ves la fase y qué cazadores traerá la noche. De noche llegan en tandas, y cada noche es más larga y difícil. Uno que otro es LADRÓN: va al Árbol a robarle luz.",
-      resaltar: () => [ width - ANCHO_PANEL_FASE - 10, 10, ANCHO_PANEL_FASE, ALTO_PANEL_FASE ],
+      texto: "Aquí ves qué trae la noche. Cada noche llegan más cazadores. Los LADRONES roban luz al Árbol.",
+      resaltar: () => [ xPanelFase(), 10, ANCHO_PANEL_FASE, ALTO_PANEL_FASE ],
       listo: null
     },
     {
       titulo: "LOS AVISOS",
-      texto: "Sobre las prioridades aparecen avisos: hadas con hambre, flores destruidas, cazadores en el bosque... Úsalos para decidir qué prioridad subir en cada noche.",
+      texto: "Estos avisos dicen qué está en peligro. Úsalos para elegir tus prioridades.",
       resaltar: () => { prioridades.ubicar(); return [ 10, prioridades.y - 8 - 22 * 3, 300, 22 * 3 ]; },
       listo: null
     },
     {
       id: "rivales",   // en este paso se muestra el panel de rivales (en el resto del tutorial está oculto)
       titulo: "RIVALES EN LÍNEA",
-      texto: "Aquí aparecen los otros jugadores conectados. De DÍA puedes sabotear a uno: haz clic en un cazador junto a su nombre y se lo envías (cuesta 60 de luz, uno por ronda). Le llega en su siguiente noche. ¡Ojo, a ti también te pueden enviar!",
+      texto: "Otros jugadores conectados. De DÍA, clic en un cazador junto a su nombre para enviárselo (60 de luz).",
       resaltar: () => hayFirebase() ? [ xPanelRivales(), yPanelRivales(), ANCHO_PANEL_FASE, altoPanelRivales() ] : null,
       empezar: () => { plegableRivales.oculto = false; },
       listo: null
     },
     {
       titulo: "¡LISTO, GUARDIÁN!",
-      texto: "Ya sabes lo necesario. En el juego de verdad, si se apaga la última hada, el bosque se apaga. [H] muestra todos los controles cuando quieras. Antes de jugar, crea tus hadas.",
+      texto: "Si se apaga la última hada, pierdes. [H] muestra los controles. Ahora crea tus hadas.",
       resaltar: null,
       listo: null
     }
@@ -277,7 +279,7 @@ function ubicarCajaTutorial() {
   let paso = pasosTutorial[pasoTutorial];
   // Desde el botón del marcador hasta el panel de la fase
   cajaX = PANEL_X + PANEL_ANCHO + SEPARACION_BOTON_PLEGAR + LADO_BOTON_PLEGAR + 10;
-  let borde = width - ANCHO_PANEL_FASE - 20;
+  let borde = width - ANCHO_PANEL_FASE - 10 - LADO_BOTON_PLEGAR - SEPARACION_BOTON_PLEGAR - 10;   // sin tapar el botón de la fase
   if (tutorialMuestraRivales()) borde = xPanelRivales() - LADO_BOTON_PLEGAR - SEPARACION_BOTON_PLEGAR - 10;   // no tapar su botón
   CAJA_TUTORIAL_ANCHO = borde - cajaX;
   textFont(fuenteTexto);

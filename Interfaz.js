@@ -222,7 +222,10 @@ function mostrarAviso(texto, milisegundos) {
 // ¿El mouse está sobre algún panel? (ahí los clics no tocan el mundo)
 function sobreInterfaz() {
   if (mostrarAyuda) return true;
-  let sobreFase = mouseX >= width - ANCHO_PANEL_FASE - 10 && mouseX <= width - 10 && mouseY >= 10 && mouseY <= 10 + ALTO_PANEL_FASE;
+  let xf = xPanelFase();   // también deja los botones en su lugar
+  yRanuras();
+  let sobreFase = !plegableFase.escondido() && mouseX >= xf && mouseX <= xf + ANCHO_PANEL_FASE && mouseY >= 10 && mouseY <= 10 + ALTO_PANEL_FASE;
+  if (plegableFase.sobreBoton() || plegableHerramientas.sobreBoton()) return true;
   return sobrePanel() || sobreFase || sobreBarraHerramientas() || sobrePanelRivales() || prioridades.contiene(mouseX, mouseY)
          || sobreCajaTutorial();   // Tutorial
 }
@@ -232,7 +235,12 @@ const LADO_RANURA = 64;
 let mostrarAyuda = false;   // tecla H
 
 function xRanura(i) { return width / 2 - (TOTAL_HERRAMIENTAS * LADO_RANURA + (TOTAL_HERRAMIENTAS - 1) * 16) / 2 + i * (LADO_RANURA + 16); }
-function yRanuras() { return height - LADO_RANURA - 14; }
+// La barra se puede esconder hacia abajo con su botón (que queda abajo de todo, centrado)
+let plegableHerramientas;   // se crea en iniciarInterfaz()
+function yRanurasBase() { return height - LADO_BOTON_PLEGAR - 14 - LADO_RANURA - 8; }   // dónde va cuando se ve
+function yRanuras() {
+  return plegableHerramientas.ubicarAbajo(yRanurasBase(), width / 2 - LADO_BOTON_PLEGAR / 2, height - LADO_BOTON_PLEGAR - 10);
+}
 
 function sobreBarraHerramientas() {
   return mouseX >= xRanura(0) && mouseX <= xRanura(TOTAL_HERRAMIENTAS - 1) + LADO_RANURA && mouseY >= yRanuras() && mouseY <= yRanuras() + LADO_RANURA;
@@ -832,6 +840,10 @@ const ALTO_FILA_RIVAL = 32, LADO_BOTON_ENVIO = 24;
 // Se esconde hacia el borde derecho con su botón de flecha (clase Plegable, abajo)
 let plegableRivales;   // se crea en iniciarInterfaz()
 
+// El recuadro del día y la noche se esconde hacia la derecha (botón a su izquierda)
+let plegableFase;   // se crea en iniciarInterfaz()
+function xPanelFase() { return plegableFase.ubicar(width - ANCHO_PANEL_FASE - 10, ANCHO_PANEL_FASE, 10); }
+
 function xPanelRivales() { return plegableRivales.ubicar(width - ANCHO_PANEL_FASE - 10, ANCHO_PANEL_FASE, yPanelRivales()); }
 function yPanelRivales() { return 10 + ALTO_PANEL_FASE + 10; }
 function filasRivales() { return min(MAX_FILAS_RIVALES, rivales.size()); }
@@ -878,15 +890,26 @@ const SEPARACION_BOTON_PLEGAR = 6;
 
 class Plegable {
   haciaDerecha = false;        // hacia qué borde se esconde
+  haciaAbajo = false;          // true = se esconde hacia abajo (la barra de herramientas)
   tono = null;
   oculto = false;
   desplazamiento = 0;    // 0 = visible; recorrido = escondido (se anima)
   recorrido = 0;
   bx = 0;by = 0;                // posición del botón
 
-  constructor(haciaDerecha, tono) {
+  constructor(haciaDerecha, tono, haciaAbajo = false) {
     this.haciaDerecha = haciaDerecha;
     this.tono = tono;
+    this.haciaAbajo = haciaAbajo;
+  }
+
+  // Para un panel que se esconde hacia ABAJO: recibe su altura normal y devuelve dónde
+  // dibujarlo ahora. El botón queda fijo abajo de todo (no sigue al panel), así siempre se ve.
+  ubicarAbajo(yNormal, xBoton, yBoton) {
+    this.recorrido = height - yNormal + 30;   // lo suficiente para que salga de la pantalla
+    this.bx = xBoton;
+    this.by = yBoton;
+    return yNormal + this.desplazamiento;
   }
 
   // Recibe dónde va el panel normalmente y devuelve dónde dibujarlo ahora.
@@ -945,6 +968,17 @@ class Plegable {
     let derecha = (this.haciaDerecha != this.oculto);
     fill(COLOR_PANEL);
     let p = 2, cx = x + l / 2, cy = y + dy + l / 2;
+    if (this.haciaAbajo) {
+      // Flecha vertical: filas de pixeles de anchos 7, 5, 3, 1
+      let abajo = !this.oculto;   // visible: al pulsar baja (se esconde); escondido: sube
+      for (let k = 0; k < 4; k++) {
+        let ancho = (7 - 2 * k) * p;
+        let fila = abajo ? cy - 4 + k * p            // ▼
+                         : cy + 4 - (k + 1) * p;     // ▲
+        rect(cx - ancho / 2, fila, ancho, p);
+      }
+      return;
+    }
     for (let k = 0; k < 4; k++) {
       let alto = (7 - 2 * k) * p;
       let col = derecha ? cx - 4 + k * p           // ▶
@@ -963,6 +997,8 @@ function iniciarInterfaz() {
   plegableMarcador    = new Plegable(false, COLOR_HADA);
   plegablePrioridades = new Plegable(false, COLOR_LUZ);
   plegableRivales     = new Plegable(true, COLOR_LUZ);
+  plegableFase        = new Plegable(true, COLOR_ARBOL);
+  plegableHerramientas = new Plegable(false, COLOR_ARBOL, true);   // se esconde hacia abajo
   prioridades = new PanelPrioridades([
     new Slider("Alimentarse",  "más reserva, más brillo", puntosAlimentarse, COLOR_FLOR),
     new Slider("Cuidar",       "reviven y recargan flores", puntosCuidar, COLOR_ARBOL),
@@ -970,4 +1006,12 @@ function iniciarInterfaz() {
     new Slider("Huir",         "huyen antes de los cazadores", puntosHuir, COLOR_LUZ)
   ]);
   sliderEfectos = new Slider("Efectos", "", 8, COLOR_LUZ);
+}
+
+// Tecla [I]: si hay algún panel a la vista, se esconden todos; si están todos escondidos, vuelven
+function alternarPaneles() {
+  let paneles = [ plegableMarcador, plegablePrioridades, plegableRivales, plegableFase, plegableHerramientas ];
+  let algunoVisible = false;
+  for (const p of paneles) if (!p.oculto) algunoVisible = true;
+  for (const p of paneles) p.oculto = algunoVisible;
 }

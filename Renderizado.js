@@ -523,6 +523,12 @@ function dibujarMarcador(x, y) {
 
 // Barra de herramientas abajo al centro: [1] hongo, [2] farol
 function dibujarBarraHerramientas() {
+  plegableHerramientas.animar();   // Interfaz: se desliza hacia abajo al esconderla
+  if (plegableHerramientas.escondido()) {
+    yRanuras();
+    plegableHerramientas.dibujarBoton();   // solo queda el botón
+    return;
+  }
   let iconos = [ sprHongo, sprFarol, sprCapullo, sprFlor ];
   for (let i = 0; i < TOTAL_HERRAMIENTAS; i++) {
     let h = i + 1;
@@ -539,6 +545,7 @@ function dibujarBarraHerramientas() {
   // Nombre de la herramienta elegida, arriba de las ranuras
   let nombre = nombreHerramienta(herramienta);   // Interfaz
   textoPixelSombra(nombre, width / 2, yRanuras() - 18, 8, COLOR_ARBOL, color('#000000'), CENTER);
+  plegableHerramientas.dibujarBoton();   // abajo de la barra, centrado
 }
 
 // Aviso corto (rojo = problema, amarillo = información), arriba de las herramientas
@@ -549,14 +556,14 @@ function dibujarMensaje() {
   let ancho = textWidth(quitarTildes(mensaje)) + 40;
   // Centrado a la derecha del panel de prioridades, para no taparlo
   let centro = max(width / 2, prioridades.x + prioridades.ancho + 20 + ancho / 2);
-  let x = centro - ancho / 2, y = yRanuras() - 64;
+  let x = centro - ancho / 2, y = yRanurasBase() - 64;
   marcoArcade(x, y, ancho, 32, colorMensaje);
   textoPixel(mensaje, centro, y + 12, 8, colorMensaje, CENTER);
 }
 
 // Tecla H: todos los controles
 function dibujarAyuda() {
-  let ancho = 640, alto = 404;
+  let ancho = 640, alto = 430;
   let x = width / 2 - ancho / 2, y = height / 2 - alto / 2 - 20;
   marcoArcade(x, y, ancho, alto, COLOR_LUZ);
   tituloArcade("CONTROLES", width / 2, y + 22, 16, COLOR_INTERFAZ);
@@ -567,6 +574,7 @@ function dibujarAyuda() {
     [ "RUEDA",         "Acercar y alejar" ],
     [ "C / O",         "Centrar en el árbol / ver todo el bosque" ],
     [ "V",             "Ver los caminos que siguen las hadas y los cazadores" ],
+    [ "I",             "Ocultar o mostrar todos los paneles" ],
     [ "G",             "Mostrar u ocultar la retícula" ],
     [ "P",             "Pausa" ],
     [ "X",             "Sonido: encender o apagar los efectos" ],
@@ -587,9 +595,13 @@ function dibujarAyuda() {
 // Recuadro arriba a la derecha: en qué fase estamos y cuánto falta
 function dibujarFase() {
   let ancho = ANCHO_PANEL_FASE, alto = ALTO_PANEL_FASE;
-  let x = width - ancho - 10, y = 10;
   let amenaza = (fase == AMENAZA);
   let tono = amenaza ? COLOR_CAZADOR : COLOR_ARBOL;
+  plegableFase.tono = tono;   // Interfaz: el botón toma el color de la fase
+  plegableFase.animar();
+  let x = xPanelFase(), y = 10;
+  plegableFase.dibujarBoton();
+  if (plegableFase.escondido()) return;   // solo queda el botón
   marcoArcade(x, y, ancho, alto, tono);
 
   let icono = amenaza ? sprLuna : sprSol;

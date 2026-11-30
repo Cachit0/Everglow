@@ -282,10 +282,10 @@ function estadisticaHada(nombre, valor, progreso, x, y, c) {
 
 // ---------- La explicación de los puntos (al venir del tutorial) ----------
 const RASGOS_GUIA = [
-  [ "CUERPO",   "Más luz y aguanta más sin comer, pero es más lenta." ],
+  [ "CUERPO",   "Más luz y aguante, pero más lenta." ],
   [ "ALAS",     "Más rápida, pero gasta más luz." ],
-  [ "BRILLO",   "Entrega más luz al Árbol, pero los cazadores la ven de más lejos." ],
-  [ "VARIEDAD", "Nacer cuesta menos, pero las hadas salen más distintas." ]
+  [ "BRILLO",   "Entrega más luz, pero se ve de más lejos." ],
+  [ "VARIEDAD", "Nacer cuesta menos, pero salen más distintas." ]
 ];
 
 function dibujarGuiaHada() {
@@ -296,8 +296,8 @@ function dibujarGuiaHada() {
   let ancho = 680, x = width / 2 - ancho / 2, y = 120;
   textFont(fuenteTexto);
   textSize(14);
-  let intro = partirEnLineas("Tienes " + PUNTOS_CREACION + " PUNTOS para repartir entre 4 rasgos (de 0 a " + MAX_PUNTOS_RASGO + " cada uno). No alcanzan para subir todo: elige qué le conviene más a tu familia de hadas.", ancho - 48);   // Tutorial
-  let cierre = partirEnLineas("A la derecha ves cómo se verán tus hadas y abajo a la izquierda sus estadísticas. Cuando termines, pulsa ¡A JUGAR!", ancho - 48);
+  let intro = partirEnLineas("Reparte " + PUNTOS_CREACION + " PUNTOS entre 4 rasgos (máximo " + MAX_PUNTOS_RASGO + " cada uno). No alcanzan para todo: elige.", ancho - 48);   // Tutorial
+  let cierre = partirEnLineas("Mira a la derecha cómo quedan y luego pulsa ¡A JUGAR!", ancho - 48);
   let alto = 70 + intro.length * 18 + 16 + RASGOS_GUIA.length * 26 + 12 + cierre.length * 18 + 70;
   marcoArcade(x, y, ancho, alto, COLOR_HADA);
   tituloArcade("TUS PUNTOS DE HADA", width / 2, y + 22, 16, COLOR_HADA);

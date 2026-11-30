@@ -99,6 +99,7 @@ function keyPressed() {
   if (key == 'g' || key == 'G') mostrarReticula = !mostrarReticula;
   if (key == 'p' || key == 'P') pausa = !pausa;
   if (key == 'v' || key == 'V') mostrarRutas = !mostrarRutas;
+  if (key == 'i' || key == 'I') alternarPaneles();   // Interfaz: ocultar o mostrar todos los paneles
   if (key == 'c' || key == 'C') centrarEn(centroX(arbolCol), centroY(arbolFila));
   if (key == 'o' || key == 'O' || key == '0') vistaInicial();   // Interfaz: ver todo el bosque (letra O o cero)
   if (key == '1') herramienta = HERRAMIENTA_HONGO;   // Interfaz
@@ -132,6 +133,8 @@ function mousePressed() {
   if (modoTutorial && clicEnTutorial()) return;        // Tutorial: botones de la caja de pasos
   if (plegableMarcador.clic()) return;                 // Interfaz: esconder/mostrar el marcador
   if (plegablePrioridades.clic()) return;              // Interfaz: esconder/mostrar las prioridades
+  if (plegableFase.clic()) return;                     // Interfaz: esconder/mostrar el día y la noche
+  if (plegableHerramientas.clic()) return;             // Interfaz: esconder/mostrar las herramientas
   if (clicEnBarraHerramientas()) return;               // Interfaz: elegir hongo o farol
   if (clicEnRivales()) return;                         // Interfaz: enviar un cazador a un rival
   if (prioridades.presionar(mouseX, mouseY)) return;   // Interfaz: clic en un slider
